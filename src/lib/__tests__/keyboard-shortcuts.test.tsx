@@ -415,4 +415,26 @@ describe("KeyboardHelpOverlay", () => {
 
     expect(onClose).toHaveBeenCalled();
   });
+
+  it("constrains dialog height to the viewport and makes shortcut content scrollable while keeping Close reachable", () => {
+    const onClose = vi.fn();
+    renderWithRouter(<KeyboardHelpOverlay onClose={onClose} />);
+
+    const dialog = screen.getByRole("dialog", { name: "Keyboard shortcuts" });
+    expect(dialog.className).toMatch(/\bflex\b/);
+    expect(dialog.className).toMatch(/\bflex-col\b/);
+    expect(dialog.className).toMatch(/\bmax-h-\[calc\(100d?vh-/);
+
+    const closeButton = screen.getByRole("button", { name: "Close" });
+    expect(closeButton.parentElement?.className).toMatch(/\bshrink-0\b/);
+
+    const scrollContainer = screen.getByTestId("help-overlay-content");
+    expect(scrollContainer.className).toMatch(/\boverflow-y-auto\b/);
+    expect(scrollContainer.className).toMatch(/\bmin-h-0\b/);
+    expect(scrollContainer).toHaveAttribute("tabindex", "0");
+    expect(scrollContainer).toContainElement(screen.getByText("Mirror"));
+
+    fireEvent.click(closeButton);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

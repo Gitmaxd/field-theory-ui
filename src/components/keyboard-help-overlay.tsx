@@ -71,10 +71,10 @@ export function KeyboardHelpOverlay({
       <div
         role="dialog"
         aria-label="Keyboard shortcuts"
-        className="relative z-10 mx-4 w-full max-w-lg rounded-card border border-border bg-card p-6 shadow-2xl"
+        className="relative z-10 mx-4 flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col rounded-card border border-border bg-card p-6 shadow-2xl"
       >
         {/* Header */}
-        <div className="mb-6 flex items-center gap-3">
+        <div className="mb-6 flex shrink-0 items-center gap-3">
           <Keyboard className="h-5 w-5 text-muted" />
           <h2 className="text-lg font-bold text-foreground">
             Keyboard Shortcuts
@@ -89,62 +89,69 @@ export function KeyboardHelpOverlay({
           </button>
         </div>
 
-        {/* Shortcut groups */}
-        <div className="space-y-5">
-          {SHORTCUT_GROUPS.map((group) => (
-            <div key={group.title}>
+        {/* Scrollable body */}
+        <div
+          data-testid="help-overlay-content"
+          tabIndex={0}
+          className="min-h-0 flex-1 overflow-y-auto focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border"
+        >
+          {/* Shortcut groups */}
+          <div className="space-y-5">
+            {SHORTCUT_GROUPS.map((group) => (
+              <div key={group.title}>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
+                  {group.title}
+                </h3>
+                <div className="space-y-1.5">
+                  {group.shortcuts.map((shortcut) => (
+                    <div
+                      key={shortcut.description}
+                      className="flex items-center justify-between py-1"
+                    >
+                      <span className="text-sm text-foreground">
+                        {shortcut.description}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {shortcut.keys.map((key) => (
+                          <kbd
+                            key={key}
+                            className="inline-flex min-w-[28px] items-center justify-center rounded-[4px] border border-border bg-background px-2 py-0.5 font-mono text-xs text-foreground"
+                          >
+                            {key}
+                          </kbd>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            {/* View mapping */}
+            <div>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
-                {group.title}
+                View Shortcuts
               </h3>
-              <div className="space-y-1.5">
-                {group.shortcuts.map((shortcut) => (
+              <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+                {VIEW_MAP.map((view) => (
                   <div
-                    key={shortcut.description}
+                    key={view.key}
                     className="flex items-center justify-between py-1"
                   >
-                    <span className="text-sm text-foreground">
-                      {shortcut.description}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      {shortcut.keys.map((key) => (
-                        <kbd
-                          key={key}
-                          className="inline-flex min-w-[28px] items-center justify-center rounded-[4px] border border-border bg-background px-2 py-0.5 font-mono text-xs text-foreground"
-                        >
-                          {key}
-                        </kbd>
-                      ))}
-                    </div>
+                    <span className="text-sm text-foreground">{view.name}</span>
+                    <kbd className="inline-flex min-w-[28px] items-center justify-center rounded-[4px] border border-border bg-background px-2 py-0.5 font-mono text-xs text-foreground">
+                      {view.key}
+                    </kbd>
                   </div>
                 ))}
               </div>
             </div>
-          ))}
-
-          {/* View mapping */}
-          <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
-              View Shortcuts
-            </h3>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
-              {VIEW_MAP.map((view) => (
-                <div
-                  key={view.key}
-                  className="flex items-center justify-between py-1"
-                >
-                  <span className="text-sm text-foreground">{view.name}</span>
-                  <kbd className="inline-flex min-w-[28px] items-center justify-center rounded-[4px] border border-border bg-background px-2 py-0.5 font-mono text-xs text-foreground">
-                    {view.key}
-                  </kbd>
-                </div>
-              ))}
-            </div>
           </div>
-        </div>
 
-        {/* Footer */}
-        <div className="mt-6 border-t border-border pt-4 text-center text-xs text-disabled">
-          Shortcuts are disabled when typing in input fields
+          {/* Footer */}
+          <div className="mt-6 border-t border-border pt-4 text-center text-xs text-disabled">
+            Shortcuts are disabled when typing in input fields
+          </div>
         </div>
       </div>
     </div>
