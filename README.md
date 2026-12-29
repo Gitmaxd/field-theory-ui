@@ -99,6 +99,27 @@ npm test                 # Vitest
 npm run generate:prompt  # Regenerate OpenUI component reference for Chat Pro
 ```
 
+### Running the CI checks locally
+
+With Node.js 22.24.0, run the same commands as CI on pull requests and pushes to main:
+
+```sh
+npm ci
+npm run typecheck
+npm run lint
+npm run build
+npm test
+```
+
+Build first so the static-file tests run against `dist/`.
+The server tests need more than npm dependencies: they query a populated
+SQLite database, search its FTS5 index and read cached GitHub metadata.
+Vitest creates these from synthetic data in a temporary directory, overrides
+`FT_DATA_DIR` for the test run and removes the directory on teardown.
+You don't need synced bookmarks, the fieldtheory CLI or API credentials.
+For the same Oracle fallback behavior as a clean runner, run without
+`claude` or `codex` on your `PATH`.
+
 ## Environment Variables
 
 
