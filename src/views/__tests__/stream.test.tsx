@@ -236,6 +236,29 @@ describe("StreamView", () => {
       expect(afterInput).toBeInTheDocument();
       expect(beforeInput).toBeInTheDocument();
     });
+
+    it("makes advanced filters inert only while collapsed", async () => {
+      renderStream();
+
+      await waitFor(() => {
+        expect(screen.getByText("@user1")).toBeInTheDocument();
+      });
+
+      const toggle = screen.getByRole("button", { name: "Advanced" });
+      const filters = ["Category", "Domain", "Author", "From", "To"].map(
+        (label) => screen.getByLabelText(label),
+      );
+
+      // jsdom does not enforce inert, so check the attribute instead of tabbing.
+      expect(toggle.closest("[inert]")).toBeNull();
+      filters.forEach((filter) => expect(filter.closest("[inert]")).not.toBeNull());
+
+      fireEvent.click(toggle);
+      filters.forEach((filter) => expect(filter.closest("[inert]")).toBeNull());
+
+      fireEvent.click(toggle);
+      filters.forEach((filter) => expect(filter.closest("[inert]")).not.toBeNull());
+    });
   });
 
   describe("Bookmark Cards", () => {
